@@ -1,0 +1,4 @@
+*.pptx
+~$*
+.superpowers/
+.DS_Store
