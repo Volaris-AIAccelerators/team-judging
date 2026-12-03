@@ -94,6 +94,12 @@
     background: var(--surface); border: 1px solid var(--border); color: var(--muted);
   }
   .banner strong { color: var(--text); }
+  .banner.sync { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .retry {
+    border: 1px solid #7a3a3a; background: transparent; color: #f6c1c1;
+    padding: 6px 16px; border-radius: 999px; font-weight: 600; font-size: 15px;
+  }
+  .retry:hover { background: #4a2222; }
   .banner.error { background: var(--red-soft); border-color: #5a2a2a; color: #f6c1c1; }
 
   /* Stepper */
@@ -252,6 +258,10 @@
   </header>
 
   <div class="banner error" id="fatal" role="alert" hidden></div>
+  <div class="banner sync" id="team-sync" role="status" aria-live="polite" hidden>
+    <span id="team-sync-text"></span>
+    <button type="button" class="retry" id="team-sync-retry" hidden>Retry</button>
+  </div>
 
   <main>
     <section id="panel-score" role="tabpanel" aria-labelledby="tab-score">
@@ -293,6 +303,7 @@
   </main>
 </div>
 
+<script src="vendor/supabase.js"></script>
 <script type="module">
 import { normalizeName, canScore, rankTeams, scoredCount } from "./logic.js";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
@@ -303,12 +314,19 @@ const TEAM_NAMES = { 1: "Team 1", 2: "Team 2", 3: "Team 3", 4: "Team 4", 5: "Tea
 const LS_NAME = "judging.name";
 const LS_TEAM = "judging.team";
 const BOARD_POLL_MS = 5000;
+// localStorage can be blocked (private mode, policies); never let that stop the page.
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  remove(k) { try { localStorage.removeItem(k); } catch {} },
+};
 const STATS_POLL_MS = 15000;
 
 // ---- Data layer: the only place that talks to Supabase. ----
 async function createDb() {
-  const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
-  const client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  // supabase-js is vendored (vendor/supabase.js, see vendor/README.md) and loaded as a classic script.
+  if (!window.supabase?.createClient) throw new Error("supabase-js failed to load");
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const check = ({ data, error }) => { if (error) throw error; return data; };
@@ -338,11 +356,16 @@ const state = {
   saved: {},      // team -> rating confirmed by the server
   selected: {},   // team -> rating shown in the UI (may be unsaved)
   status: {},     // team -> "saving" | "saved" | "error"
+  loading: false, // true from a name change until my_scores for that name has finished or failed
+  teamPicked: false, // judge explicitly picked a team since the last name change
+  teamCarry: false,  // keep the current team if the new name has no team on the server
+  teamSync: null, // null | "saving" | "saved" | "error": re-saving rows after a team change
 };
 let db = null;
 const saveChains = {};   // team -> promise, so saves for one team run in order
 const savedTimers = {};
 let loadToken = 0;
+let loadInFlight = false;
 
 // ---- Elements ----
 const $ = (id) => document.getElementById(id);
@@ -404,6 +427,7 @@ ratingsEl.addEventListener("click", (e) => {
 // ---- Rendering ----
 function render() {
   const ready = canScore(state.name, state.judgeTeam);
+  const canRate = ready && !!db && !state.loading;
   const t = state.current;
 
   for (const s of steppers) {
@@ -424,13 +448,19 @@ function render() {
   $("card-title").textContent = TEAM_NAMES[t];
   $("scored-pill").textContent = `${scoredCount(state.saved)} / ${TEAM_COUNT} scored`;
   $("own-note").hidden = !(ready && state.judgeTeam === t);
-  $("gate").hidden = ready;
+  const gate = $("gate");
+  gate.hidden = canRate;
+  gate.textContent =
+    ready && state.loading ? "Loading your scores…" :
+    ready ? "Can't score until the page connects to the server." :
+    normalizeName(state.name) && !state.loading ? "Pick your team above to start scoring." :
+    "Enter your name and pick your team above to start scoring.";
 
   const sel = state.selected[t];
   const st = state.status[t];
   for (const b of ratingsEl.children) {
     const r = Number(b.dataset.rating);
-    b.disabled = !ready;
+    b.disabled = !canRate;
     b.setAttribute("aria-pressed", String(sel === r));
     b.classList.toggle("unsaved", sel === r && st === "error");
   }
@@ -440,6 +470,16 @@ function render() {
     st === "saving" ? "Saving..." :
     st === "saved" ? "✓ Saved" :
     st === "error" ? `Not saved (connection problem). Tap ${sel} again to retry.` :
+    "";
+
+  const sync = $("team-sync");
+  sync.hidden = !state.teamSync;
+  sync.classList.toggle("error", state.teamSync === "error");
+  $("team-sync-retry").hidden = state.teamSync !== "error";
+  $("team-sync-text").textContent =
+    state.teamSync === "saving" ? `Updating your team to Team ${state.judgeTeam}…` :
+    state.teamSync === "saved" ? `✓ Your team is now Team ${state.judgeTeam}.` :
+    state.teamSync === "error" ? "Couldn't update your team on the server (connection problem). Your earlier scores still count under your old team." :
     "";
 }
 
@@ -461,7 +501,7 @@ function goTo(team) {
 
 // ---- Saving ----
 function rate(team, rating) {
-  if (!db || !canScore(state.name, state.judgeTeam)) return;
+  if (!db || state.loading || !canScore(state.name, state.judgeTeam)) return;
   const name = state.name;
   const judgeTeam = state.judgeTeam;
   const key = normalizeName(name);
@@ -475,6 +515,8 @@ function rate(team, rating) {
       await db.submitScore(name, judgeTeam, team, rating);
       if (normalizeName(state.name) !== key) return; // judge changed meanwhile
       state.saved[team] = rating;
+      // submit_score moves all of this judge's rows to judgeTeam, so a pending team fix is done.
+      if (state.teamSync === "error" && state.judgeTeam === judgeTeam) state.teamSync = null;
       if (state.selected[team] === rating) {
         state.status[team] = "saved";
         savedTimers[team] = setTimeout(() => {
@@ -491,55 +533,133 @@ function rate(team, rating) {
   saveChains[team] = (saveChains[team] || Promise.resolve()).then(run);
 }
 
+// After a team change, re-save one existing rating so the server moves all of
+// this judge's rows to the new team (submit_score does that sweep).
+let syncTimer = null;
+function syncTeam() {
+  if (!db || state.loading || !canScore(state.name, state.judgeTeam)) return;
+  const teams = Object.keys(state.saved).map(Number);
+  if (!teams.length) { state.teamSync = null; render(); return; }
+  const team = state.saved[state.current] !== undefined ? state.current : teams[0];
+  const name = state.name;
+  const key = normalizeName(name);
+  const judgeTeam = state.judgeTeam;
+  state.teamSync = "saving";
+  clearTimeout(syncTimer);
+  render();
+  const run = async () => {
+    const stale = () => normalizeName(state.name) !== key || state.judgeTeam !== judgeTeam;
+    if (stale()) return;
+    const rating = state.saved[team]; // newest confirmed value, read when the save actually runs
+    try {
+      await db.submitScore(name, judgeTeam, team, rating);
+      if (stale()) return;
+      state.teamSync = "saved";
+      syncTimer = setTimeout(() => { if (state.teamSync === "saved") { state.teamSync = null; render(); } }, 2500);
+    } catch (err) {
+      console.warn("Team update failed", err);
+      if (stale()) return;
+      state.teamSync = "error";
+    }
+    render();
+  };
+  saveChains[team] = (saveChains[team] || Promise.resolve()).then(run);
+}
+
 // ---- Identity and restore ----
-async function loadMyScores() {
+// initial: true for the page-load restore (keep the stored team when the
+// server has none); false for a name change (never carry over the previous
+// judge's team).
+async function loadMyScores(initial = false) {
   const name = state.name;
   const token = ++loadToken;
-  state.saved = {}; state.selected = {}; state.status = {};
+  state.saved = {}; state.selected = {}; state.status = {}; state.teamSync = null;
+  hideFatal();
+  if (!db || normalizeName(name) === "") {
+    loadInFlight = false;
+    state.loading = false;
+    if (!initial && !state.teamPicked && !state.teamCarry) setJudgeTeam(null);
+    render();
+    return;
+  }
+  state.loading = true;
+  loadInFlight = true;
   render();
-  if (!db || normalizeName(name) === "") return;
   try {
     const rows = await db.myScores(name);
     if (token !== loadToken) return;
+    loadInFlight = false;
     for (const row of rows) {
       const team = Number(row.team);
       const rating = Number(row.rating);
+      if (state.status[team]) continue; // never overwrite a save in flight
       if (team >= 1 && team <= TEAM_COUNT && Number.isInteger(rating)) {
         state.saved[team] = rating;
         state.selected[team] = rating;
       }
     }
-    // A returning judge on a new device: restore their team if not picked yet.
-    if (state.judgeTeam === null && rows.length) {
-      const jt = Number(rows[0].judge_team);
-      if (jt >= 1 && jt <= TEAM_COUNT) setJudgeTeam(jt);
+    const jt = Number(rows[0]?.judge_team);
+    const serverTeam = Number.isInteger(jt) && jt >= 1 && jt <= TEAM_COUNT ? jt : null;
+    state.loading = false;
+    if (state.teamPicked) {
+      // The judge chose a team while this was loading: keep it, and move the
+      // server rows to it if they say otherwise.
+      if (serverTeam !== null && serverTeam !== state.judgeTeam) syncTeam();
+    } else if (serverTeam !== null) {
+      setJudgeTeam(serverTeam);
+    } else if (!initial && !state.teamCarry) {
+      setJudgeTeam(null); // new judge: must pick their own team
     }
     render();
   } catch (err) {
     console.warn("Could not load your scores", err);
-    if (token === loadToken) showFatal("Couldn't load your earlier scores. Check your connection and reload the page.");
+    if (token !== loadToken) return;
+    loadInFlight = false;
+    state.loading = false;
+    if (!initial && !state.teamPicked && !state.teamCarry) setJudgeTeam(null);
+    showFatal("Couldn't load your earlier scores. Check your connection and reload the page.");
+    render();
   }
 }
 
 function setJudgeTeam(t) {
   state.judgeTeam = t;
   teamSelect.value = t ? String(t) : "";
-  if (t) localStorage.setItem(LS_TEAM, String(t)); else localStorage.removeItem(LS_TEAM);
+  if (t) store.set(LS_TEAM, String(t)); else store.remove(LS_TEAM);
 }
 
 let nameTimer = null;
-let lastNameKey = "";
+let lastNameKey = "";   // judge whose scores are loaded (or loading)
+let nameEditing = false; // a different name is typed but not loaded yet (debounce)
 function onNameChange(immediate) {
   clearTimeout(nameTimer);
   state.name = nameInput.value;
   const key = normalizeName(state.name);
-  if (key) localStorage.setItem(LS_NAME, state.name.trim()); else localStorage.removeItem(LS_NAME);
+  if (key) store.set(LS_NAME, state.name.trim()); else store.remove(LS_NAME);
+  if (key === lastNameKey) {
+    // Typed back to the loaded judge before the debounce fired: unlock again
+    // (unless that judge's load is itself still running).
+    if (nameEditing) { nameEditing = false; state.loading = loadInFlight; }
+    render();
+    return;
+  }
+  // A different judge is being typed: lock ratings so nothing is saved under
+  // a half-typed name or the previous judge's state.
+  // Team on a name change: the new judge's team from my_scores always wins.
+  // If they have none, the current team is kept only when no scores were
+  // saved under the previous name (team picked first, or fixing a typo);
+  // a team that belonged to a judge with scores is never inherited.
+  if (!nameEditing) {
+    nameEditing = true;
+    state.teamPicked = false;
+    state.teamCarry = state.judgeTeam !== null && Object.keys(state.saved).length === 0;
+  }
+  state.loading = true;
   render();
-  if (key === lastNameKey) return;
   const go = () => {
-    if (normalizeName(state.name) === lastNameKey) return;
+    nameEditing = false;
     lastNameKey = normalizeName(state.name);
-    loadMyScores();
+    loadMyScores(false);
   };
   if (immediate) go(); else nameTimer = setTimeout(go, 600);
 }
@@ -548,9 +668,14 @@ nameInput.addEventListener("input", () => onNameChange(false));
 nameInput.addEventListener("change", () => onNameChange(true));
 teamSelect.addEventListener("change", () => {
   const v = Number(teamSelect.value);
+  const prev = state.judgeTeam;
   setJudgeTeam(Number.isInteger(v) && v >= 1 && v <= TEAM_COUNT ? v : null);
+  state.teamPicked = state.judgeTeam !== null;
   render();
+  // Existing rows carry the old judge_team until something is re-saved.
+  if (state.judgeTeam !== null && state.judgeTeam !== prev) syncTeam();
 });
+$("team-sync-retry").addEventListener("click", () => syncTeam());
 
 // ---- Tabs ----
 for (const [k, btn] of Object.entries(tabs)) btn.addEventListener("click", () => setTab(k));
@@ -631,6 +756,7 @@ function schedulePolling() {
 }
 document.addEventListener("visibilitychange", schedulePolling);
 
+function hideFatal() { $("fatal").hidden = true; }
 function showFatal(msg) {
   const f = $("fatal");
   f.textContent = msg;
@@ -638,12 +764,13 @@ function showFatal(msg) {
 }
 
 // ---- Start ----
-const storedName = localStorage.getItem(LS_NAME) || "";
-const storedTeam = Number(localStorage.getItem(LS_TEAM));
+const storedName = store.get(LS_NAME) || "";
+const storedTeam = Number(store.get(LS_TEAM));
 nameInput.value = storedName;
 state.name = storedName;
 lastNameKey = normalizeName(storedName);
 if (Number.isInteger(storedTeam) && storedTeam >= 1 && storedTeam <= TEAM_COUNT) setJudgeTeam(storedTeam);
+state.loading = !!lastNameKey; // ratings stay locked until the restore finishes
 render();
 renderBoard([]);
 
@@ -654,9 +781,11 @@ try {
   showFatal("Couldn't connect to the scoring server. Check your connection and reload the page.");
   $("live").classList.add("offline");
   $("live-text").textContent = "Offline";
+  state.loading = false;
+  render();
 }
 if (db) {
-  if (lastNameKey) loadMyScores();
+  if (lastNameKey) loadMyScores(true);
   schedulePolling();
 }
 </script>
