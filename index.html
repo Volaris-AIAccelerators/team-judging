@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Judging</title>
+<meta name="color-scheme" content="dark">
+<style>
+  :root {
+    --bg: #161616;
+    --surface: #1e1e1e;
+    --surface-2: #121212;
+    --border: #2f2f2f;
+    --border-strong: #3d3d3d;
+    --text: #f3f3f3;
+    --muted: #a8a8a8;
+    --faint: #7c7c7c;
+    --accent: #e27a47;
+    --accent-hover: #ec8a59;
+    --accent-ink: #1a120d;
+    --accent-soft: #3a2418;
+    --accent-soft-ink: #f0915f;
+    --green: #5cc98a;
+    --red: #f07474;
+    --red-soft: #3a1c1c;
+    --radius: 14px;
+    --focus: 0 0 0 2px var(--bg), 0 0 0 4px #f5b58f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: none; box-shadow: var(--focus); }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  .page { max-width: 1126px; margin: 0 auto; padding: 36px 24px 48px; }
+
+  header h1 { margin: 0; font-size: 30px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
+  .subtitle { margin: 10px 0 0; color: var(--muted); font-size: 17px; }
+
+  .toolbar {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    margin-top: 28px; padding-bottom: 18px; border-bottom: 1px solid var(--border);
+  }
+  .tabs {
+    display: inline-flex; gap: 4px; padding: 4px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+  }
+  .tab {
+    border: 0; background: transparent; color: var(--muted);
+    padding: 10px 20px; border-radius: 999px; font-size: 17px; font-weight: 600;
+  }
+  .tab:hover { color: var(--text); }
+  .tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+
+  .field { display: flex; align-items: center; gap: 10px; }
+  .field label { color: var(--muted); font-size: 17px; white-space: nowrap; }
+  .field-name { flex: 1 1 260px; min-width: 0; }
+  .field-name input { flex: 1; min-width: 0; }
+  .field input, .field select {
+    height: 48px; padding: 0 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    font-size: 17px;
+  }
+  .field input::placeholder { color: var(--faint); }
+  .field select {
+    appearance: none; -webkit-appearance: none; padding-right: 36px; cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 18px) 21px, calc(100% - 13px) 21px;
+    background-size: 5px 5px; background-repeat: no-repeat;
+  }
+  .field input:focus-visible, .field select:focus-visible { border-color: var(--accent); }
+
+  .live { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 15px; white-space: nowrap; margin-left: auto; }
+  .live .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 0 rgba(92,201,138,.5); animation: pulse 2.4s infinite; }
+  .live.offline .dot { background: var(--faint); animation: none; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(92,201,138,.45); } 70% { box-shadow: 0 0 0 7px rgba(92,201,138,0); } 100% { box-shadow: 0 0 0 0 rgba(92,201,138,0); } }
+  @media (prefers-reduced-motion: reduce) { .live .dot { animation: none; } }
+
+  .banner {
+    margin-top: 20px; padding: 14px 18px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+  }
+  .banner strong { color: var(--text); }
+  .banner.error { background: var(--red-soft); border-color: #5a2a2a; color: #f6c1c1; }
+
+  /* Stepper */
+  .stepper { display: grid; grid-template-columns: 74px 1fr 74px; align-items: center; margin: 22px 0; }
+  .arrow {
+    width: 74px; height: 74px; border-radius: 50%;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    display: grid; place-items: center;
+  }
+  .arrow svg { width: 34px; height: 34px; }
+  .arrow:hover:not(:disabled) { border-color: var(--border-strong); background: #262626; }
+  .arrow:disabled { color: #555; background: #1a1a1a; border-color: #262626; }
+  .stepper-mid { text-align: center; }
+  .stepper-label { font-size: 17px; font-weight: 600; color: #cfcfcf; }
+  .dots { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
+  .dotbtn {
+    width: 24px; height: 24px; padding: 0; border: 0; background: transparent; border-radius: 50%;
+    display: grid; place-items: center;
+  }
+  .dotbtn span { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #5a5a5a; display: block; }
+  .dotbtn.done span { background: #8a8a8a; border-color: #8a8a8a; }
+  .dotbtn.current span { background: var(--accent); border-color: var(--accent); }
+
+  /* Card */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .card-head {
+    display: flex; align-items: center; gap: 16px; padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+  }
+  .badge {
+    flex: none; width: 40px; height: 40px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-soft-ink);
+    font-weight: 700; font-size: 17px;
+  }
+  .card-title { margin: 0; font-size: 23px; font-weight: 700; flex: 1; min-width: 0; }
+  .pill {
+    flex: none; padding: 5px 14px; border-radius: 999px; border: 1px solid var(--border-strong);
+    color: #bdbdbd; font-weight: 700; font-size: 16px; white-space: nowrap;
+  }
+  .card-body { padding: 24px 22px 22px; }
+  .q-title { margin: 0; font-size: 18px; font-weight: 700; }
+  .q-text { margin: 6px 0 0; color: #bdbdbd; font-size: 17px; }
+  .note {
+    margin: 0 0 18px; padding: 10px 14px; border-radius: 10px;
+    background: var(--accent-soft); color: #f6c3a6; font-size: 15px;
+  }
+  .gate { margin: 18px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); border: 1px dashed var(--border-strong); color: var(--muted); }
+  .ratings { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 16px; }
+  .rate {
+    height: 60px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface-2); font-size: 24px; font-weight: 700;
+    transition: background .12s, border-color .12s, color .12s;
+  }
+  .rate:hover:not(:disabled) { border-color: #555; background: #191919; }
+  .rate[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .rate[aria-pressed="true"]:hover:not(:disabled) { background: var(--accent-hover); }
+  .rate.unsaved[aria-pressed="true"] { background: var(--surface-2); color: var(--accent-soft-ink); border: 2px dashed var(--accent); }
+  .rate:disabled { color: #5c5c5c; background: #181818; }
+  .scale { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-top: 8px; color: var(--muted); font-size: 15px; }
+  .scale > span:first-child, .scale > span:last-child { flex: none; }
+  .status { flex: 1; text-align: center; font-weight: 600; }
+  .status.saved { color: var(--green); }
+  .status.saving { color: var(--muted); }
+  .status.error { color: var(--red); }
+
+  /* Leaderboard */
+  .lb-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 26px 0 14px; flex-wrap: wrap; }
+  .lb-head h2 { margin: 0; font-size: 23px; }
+  .lb-head p { margin: 0; color: var(--muted); font-size: 15px; }
+  .lb-list { list-style: none; margin: 0; padding: 0; }
+  .lb-row {
+    display: grid; grid-template-columns: 56px 1fr 150px 120px; align-items: center; gap: 16px;
+    padding: 16px 22px; border-top: 1px solid var(--border);
+  }
+  .lb-row:first-child { border-top: 0; }
+  .lb-row.cols .lb-judges { font-size: inherit; color: inherit; }
+  .lb-row.cols { color: var(--faint); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding-top: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .rank { font-size: 20px; font-weight: 700; color: #cfcfcf; }
+  .lb-row.top .rank { color: var(--accent-soft-ink); }
+  .lb-team { display: flex; align-items: center; gap: 14px; font-size: 19px; font-weight: 700; min-width: 0; }
+  .lb-avg { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .lb-avg small { color: var(--faint); font-size: 14px; font-weight: 600; }
+  .bar { height: 6px; border-radius: 3px; background: #2a2a2a; margin-top: 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+  .lb-judges { color: var(--muted); font-size: 15px; text-align: right; }
+  .empty { color: var(--faint); font-style: italic; font-size: 16px; }
+  .lb-foot { margin-top: 12px; color: var(--faint); font-size: 14px; }
+
+  [hidden] { display: none !important; }
+
+  @media (max-width: 760px) {
+    .page { padding: 24px 16px 36px; }
+    header h1 { font-size: 26px; }
+    .subtitle { font-size: 16px; }
+    .toolbar { gap: 12px; }
+    .tabs { width: 100%; }
+    .tab { flex: 1; }
+    .field-name { flex: 1 1 100%; }
+    .field label { min-width: 84px; font-size: 16px; }
+    .live { margin-left: auto; }
+    .stepper { grid-template-columns: 56px 1fr 56px; margin: 18px 0; }
+    .arrow { width: 56px; height: 56px; }
+    .arrow svg { width: 28px; height: 28px; }
+    .card-head { padding: 14px 16px; gap: 12px; }
+    .card-title { font-size: 20px; }
+    .pill { font-size: 14px; padding: 4px 10px; }
+    .card-body { padding: 18px 16px; }
+    .q-text { font-size: 16px; }
+    .ratings { gap: 8px; }
+    .rate { height: 54px; font-size: 21px; }
+    .scale { flex-wrap: wrap; }
+    .status { order: 3; flex-basis: 100%; text-align: left; }
+    .status:empty { display: none; }
+    .lb-row { grid-template-columns: 34px 1fr auto; gap: 10px; padding: 14px 16px; }
+    .lb-row .lb-judges { grid-column: 2 / 4; text-align: left; margin-top: -6px; font-size: 14px; }
+    .lb-row.cols { display: none; }
+    .lb-team { font-size: 17px; gap: 10px; }
+    .lb-team .badge { width: 32px; height: 32px; font-size: 15px; }
+    .lb-avg { font-size: 19px; text-align: right; }
+    .bar { width: 80px; margin-left: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Team Judging</h1>
+    <p class="subtitle">Rate each team 0-4 overall. Think about AI Innovation, Impact and Story. Results from all judges combine on the leaderboard.</p>
+
+    <div class="toolbar">
+      <div class="tabs" role="tablist" aria-label="View">
+        <button class="tab" role="tab" id="tab-score" aria-controls="panel-score" aria-selected="true">Score</button>
+        <button class="tab" role="tab" id="tab-board" aria-controls="panel-board" aria-selected="false" tabindex="-1">Leaderboard</button>
+      </div>
+      <div class="field field-name">
+        <label for="judge-name">Your name</label>
+        <input id="judge-name" type="text" autocomplete="name" maxlength="80" placeholder="Type your name" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="judge-team">Your team</label>
+        <select id="judge-team">
+          <option value="">Pick</option>
+          <option value="1">Team 1</option>
+          <option value="2">Team 2</option>
+          <option value="3">Team 3</option>
+          <option value="4">Team 4</option>
+          <option value="5">Team 5</option>
+          <option value="6">Team 6</option>
+        </select>
+      </div>
+      <div class="live" id="live" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="live-text">Live · connecting</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="banner error" id="fatal" role="alert" hidden></div>
+
+  <main>
+    <section id="panel-score" role="tabpanel" aria-labelledby="tab-score">
+      <nav class="stepper" data-stepper aria-label="Team navigation (top)"></nav>
+
+      <article class="card" aria-labelledby="card-title">
+        <div class="card-head">
+          <span class="badge" id="card-badge" aria-hidden="true">1</span>
+          <h2 class="card-title" id="card-title">Team 1</h2>
+          <span class="pill" id="scored-pill">0 / 6 scored</span>
+        </div>
+        <div class="card-body">
+          <p class="note" id="own-note" hidden>Your own team: saved but not counted on the leaderboard.</p>
+          <h3 class="q-title" id="q-title">Overall rating</h3>
+          <p class="q-text">How strong is this team overall? Think about AI Innovation, Impact and Story.</p>
+          <p class="gate" id="gate">Enter your name and pick your team above to start scoring.</p>
+          <div class="ratings" id="ratings" role="group" aria-labelledby="q-title"></div>
+          <div class="scale">
+            <span aria-hidden="true">Weak</span>
+            <span class="status" id="status" role="status" aria-live="polite"></span>
+            <span aria-hidden="true">Exceptional</span>
+          </div>
+        </div>
+      </article>
+
+      <nav class="stepper" data-stepper aria-label="Team navigation (bottom)"></nav>
+    </section>
+
+    <section id="panel-board" role="tabpanel" aria-labelledby="tab-board" hidden>
+      <div class="lb-head">
+        <h2>Leaderboard</h2>
+        <p>Average of all judges, 0-4. Judges' scores for their own team are not counted.</p>
+      </div>
+      <div class="card">
+        <ol class="lb-list" id="lb-list" aria-label="Team rankings"></ol>
+      </div>
+      <p class="lb-foot" id="lb-foot" aria-live="polite">Loading...</p>
+    </section>
+  </main>
+</div>
+
+<script type="module">
+import { normalizeName, canScore, rankTeams, scoredCount } from "./logic.js";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
+
+const TEAM_COUNT = 6;
+// Display names for the teams. Edit here if teams get real names.
+const TEAM_NAMES = { 1: "Team 1", 2: "Team 2", 3: "Team 3", 4: "Team 4", 5: "Team 5", 6: "Team 6" };
+const LS_NAME = "judging.name";
+const LS_TEAM = "judging.team";
+const BOARD_POLL_MS = 5000;
+const STATS_POLL_MS = 15000;
+
+// ---- Data layer: the only place that talks to Supabase. ----
+async function createDb() {
+  const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
+  const client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const check = ({ data, error }) => { if (error) throw error; return data; };
+  return {
+    async submitScore(name, judgeTeam, team, rating) {
+      check(await client.rpc("submit_score", { p_name: name, p_judge_team: judgeTeam, p_team: team, p_rating: rating }));
+    },
+    async myScores(name) {
+      return check(await client.rpc("my_scores", { p_name: name })) || [];
+    },
+    async leaderboard() {
+      return check(await client.from("leaderboard").select("team, avg_rating, judge_count")) || [];
+    },
+    async judgeCount() {
+      const rows = check(await client.from("judge_stats").select("judge_count")) || [];
+      return Number(rows[0]?.judge_count) || 0;
+    },
+  };
+}
+
+// ---- State ----
+const state = {
+  tab: "score",
+  current: 1,
+  name: "",
+  judgeTeam: null,
+  saved: {},      // team -> rating confirmed by the server
+  selected: {},   // team -> rating shown in the UI (may be unsaved)
+  status: {},     // team -> "saving" | "saved" | "error"
+};
+let db = null;
+const saveChains = {};   // team -> promise, so saves for one team run in order
+const savedTimers = {};
+let loadToken = 0;
+
+// ---- Elements ----
+const $ = (id) => document.getElementById(id);
+const nameInput = $("judge-name");
+const teamSelect = $("judge-team");
+const tabs = { score: $("tab-score"), board: $("tab-board") };
+const panels = { score: $("panel-score"), board: $("panel-board") };
+const ratingsEl = $("ratings");
+const statusEl = $("status");
+const steppers = [...document.querySelectorAll("[data-stepper]")];
+
+const ARROW_LEFT = '<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M29 17H5M12 10l-7 7 7 7"/></svg>';
+const ARROW_RIGHT = '<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h24M22 10l7 7-7 7"/></svg>';
+
+function el(tag, attrs = {}, text) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+// ---- Build static pieces once ----
+for (const s of steppers) {
+  const prev = el("button", { type: "button", class: "arrow", "data-dir": "-1", "aria-label": "Previous team" });
+  prev.innerHTML = ARROW_LEFT;
+  const next = el("button", { type: "button", class: "arrow", "data-dir": "1", "aria-label": "Next team" });
+  next.innerHTML = ARROW_RIGHT;
+  const mid = el("div", { class: "stepper-mid" });
+  mid.append(el("div", { class: "stepper-label", "aria-live": "polite" }));
+  const dots = el("div", { class: "dots" });
+  for (let t = 1; t <= TEAM_COUNT; t++) {
+    const d = el("button", { type: "button", class: "dotbtn", "data-team": String(t) });
+    d.append(el("span", { "aria-hidden": "true" }));
+    dots.append(d);
+  }
+  mid.append(dots);
+  s.append(prev, mid, next);
+  s.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn || btn.disabled) return;
+    if (btn.dataset.dir) goTo(state.current + Number(btn.dataset.dir));
+    else if (btn.dataset.team) goTo(Number(btn.dataset.team));
+  });
+}
+// Only the top stepper label announces changes.
+steppers[1].querySelector(".stepper-label").removeAttribute("aria-live");
+
+for (let r = 0; r <= 4; r++) {
+  const label = r === 0 ? "0, weak" : r === 4 ? "4, exceptional" : String(r);
+  const b = el("button", { type: "button", class: "rate", "data-rating": String(r), "aria-pressed": "false", "aria-label": `Rate ${label}` }, String(r));
+  ratingsEl.append(b);
+}
+ratingsEl.addEventListener("click", (e) => {
+  const btn = e.target.closest("button.rate");
+  if (!btn || btn.disabled) return;
+  rate(state.current, Number(btn.dataset.rating));
+});
+
+// ---- Rendering ----
+function render() {
+  const ready = canScore(state.name, state.judgeTeam);
+  const t = state.current;
+
+  for (const s of steppers) {
+    s.querySelector(".stepper-label").textContent = `Team ${t} of ${TEAM_COUNT}`;
+    s.querySelector('[data-dir="-1"]').disabled = t <= 1;
+    s.querySelector('[data-dir="1"]').disabled = t >= TEAM_COUNT;
+    for (const d of s.querySelectorAll(".dotbtn")) {
+      const team = Number(d.dataset.team);
+      const done = state.saved[team] !== undefined;
+      d.classList.toggle("current", team === t);
+      d.classList.toggle("done", done);
+      d.setAttribute("aria-label", `Go to ${TEAM_NAMES[team]}${done ? " (scored)" : ""}`);
+      if (team === t) d.setAttribute("aria-current", "step"); else d.removeAttribute("aria-current");
+    }
+  }
+
+  $("card-badge").textContent = String(t);
+  $("card-title").textContent = TEAM_NAMES[t];
+  $("scored-pill").textContent = `${scoredCount(state.saved)} / ${TEAM_COUNT} scored`;
+  $("own-note").hidden = !(ready && state.judgeTeam === t);
+  $("gate").hidden = ready;
+
+  const sel = state.selected[t];
+  const st = state.status[t];
+  for (const b of ratingsEl.children) {
+    const r = Number(b.dataset.rating);
+    b.disabled = !ready;
+    b.setAttribute("aria-pressed", String(sel === r));
+    b.classList.toggle("unsaved", sel === r && st === "error");
+  }
+
+  statusEl.className = "status" + (st ? " " + st : "");
+  statusEl.textContent =
+    st === "saving" ? "Saving..." :
+    st === "saved" ? "✓ Saved" :
+    st === "error" ? `Not saved (connection problem). Tap ${sel} again to retry.` :
+    "";
+}
+
+function setTab(tab) {
+  state.tab = tab;
+  for (const k of Object.keys(tabs)) {
+    const on = k === tab;
+    tabs[k].setAttribute("aria-selected", String(on));
+    tabs[k].tabIndex = on ? 0 : -1;
+    panels[k].hidden = !on;
+  }
+  schedulePolling();
+}
+
+function goTo(team) {
+  state.current = Math.min(TEAM_COUNT, Math.max(1, team));
+  render();
+}
+
+// ---- Saving ----
+function rate(team, rating) {
+  if (!db || !canScore(state.name, state.judgeTeam)) return;
+  const name = state.name;
+  const judgeTeam = state.judgeTeam;
+  const key = normalizeName(name);
+  state.selected[team] = rating;
+  state.status[team] = "saving";
+  clearTimeout(savedTimers[team]);
+  render();
+
+  const run = async () => {
+    try {
+      await db.submitScore(name, judgeTeam, team, rating);
+      if (normalizeName(state.name) !== key) return; // judge changed meanwhile
+      state.saved[team] = rating;
+      if (state.selected[team] === rating) {
+        state.status[team] = "saved";
+        savedTimers[team] = setTimeout(() => {
+          if (state.status[team] === "saved") { delete state.status[team]; render(); }
+        }, 1800);
+      }
+    } catch (err) {
+      console.warn("Save failed", err);
+      if (normalizeName(state.name) !== key) return;
+      if (state.selected[team] === rating) state.status[team] = "error";
+    }
+    render();
+  };
+  saveChains[team] = (saveChains[team] || Promise.resolve()).then(run);
+}
+
+// ---- Identity and restore ----
+async function loadMyScores() {
+  const name = state.name;
+  const token = ++loadToken;
+  state.saved = {}; state.selected = {}; state.status = {};
+  render();
+  if (!db || normalizeName(name) === "") return;
+  try {
+    const rows = await db.myScores(name);
+    if (token !== loadToken) return;
+    for (const row of rows) {
+      const team = Number(row.team);
+      const rating = Number(row.rating);
+      if (team >= 1 && team <= TEAM_COUNT && Number.isInteger(rating)) {
+        state.saved[team] = rating;
+        state.selected[team] = rating;
+      }
+    }
+    // A returning judge on a new device: restore their team if not picked yet.
+    if (state.judgeTeam === null && rows.length) {
+      const jt = Number(rows[0].judge_team);
+      if (jt >= 1 && jt <= TEAM_COUNT) setJudgeTeam(jt);
+    }
+    render();
+  } catch (err) {
+    console.warn("Could not load your scores", err);
+    if (token === loadToken) showFatal("Couldn't load your earlier scores. Check your connection and reload the page.");
+  }
+}
+
+function setJudgeTeam(t) {
+  state.judgeTeam = t;
+  teamSelect.value = t ? String(t) : "";
+  if (t) localStorage.setItem(LS_TEAM, String(t)); else localStorage.removeItem(LS_TEAM);
+}
+
+let nameTimer = null;
+let lastNameKey = "";
+function onNameChange(immediate) {
+  clearTimeout(nameTimer);
+  state.name = nameInput.value;
+  const key = normalizeName(state.name);
+  if (key) localStorage.setItem(LS_NAME, state.name.trim()); else localStorage.removeItem(LS_NAME);
+  render();
+  if (key === lastNameKey) return;
+  const go = () => {
+    if (normalizeName(state.name) === lastNameKey) return;
+    lastNameKey = normalizeName(state.name);
+    loadMyScores();
+  };
+  if (immediate) go(); else nameTimer = setTimeout(go, 600);
+}
+
+nameInput.addEventListener("input", () => onNameChange(false));
+nameInput.addEventListener("change", () => onNameChange(true));
+teamSelect.addEventListener("change", () => {
+  const v = Number(teamSelect.value);
+  setJudgeTeam(Number.isInteger(v) && v >= 1 && v <= TEAM_COUNT ? v : null);
+  render();
+});
+
+// ---- Tabs ----
+for (const [k, btn] of Object.entries(tabs)) btn.addEventListener("click", () => setTab(k));
+document.querySelector(".tabs").addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  const next = state.tab === "score" ? "board" : "score";
+  setTab(next);
+  tabs[next].focus();
+});
+
+// ---- Leaderboard and live indicator ----
+function renderBoard(rows) {
+  const list = $("lb-list");
+  const cols = el("li", { class: "lb-row cols", "aria-hidden": "true" });
+  cols.append(el("span", {}, "Rank"), el("span", {}, "Team"), el("span", {}, "Average"), el("span", { class: "lb-judges" }, "Judges"));
+  const items = [cols];
+  for (const entry of rankTeams(rows)) {
+    const li = el("li", { class: "lb-row" + (entry.rank === 1 ? " top" : "") });
+    li.append(el("span", { class: "rank" }, entry.rank ? String(entry.rank) : "–"));
+    const team = el("span", { class: "lb-team" });
+    team.append(el("span", { class: "badge", "aria-hidden": "true" }, String(entry.team)), el("span", {}, TEAM_NAMES[entry.team]));
+    li.append(team);
+    const avg = el("span", { class: "lb-avg" });
+    if (entry.avg === null) {
+      avg.append(el("span", { class: "empty" }, "no scores yet"));
+      li.append(avg, el("span", { class: "lb-judges" }, ""));
+    } else {
+      const shown = (Math.round(entry.avg * 10) / 10).toFixed(1);
+      avg.append(document.createTextNode(shown), el("small", {}, " / 4"));
+      const bar = el("div", { class: "bar", "aria-hidden": "true" });
+      const fill = el("i");
+      fill.style.width = `${Math.max(0, Math.min(100, (entry.avg / 4) * 100))}%`;
+      bar.append(fill);
+      avg.append(bar);
+      li.append(avg, el("span", { class: "lb-judges" }, `${entry.judges} ${entry.judges === 1 ? "judge" : "judges"}`));
+    }
+    items.push(li);
+  }
+  list.replaceChildren(...items);
+}
+
+async function refreshBoard() {
+  if (!db) return;
+  try {
+    renderBoard(await db.leaderboard());
+    $("lb-foot").textContent = `Updated ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}. Refreshes every 5 seconds.`;
+  } catch (err) {
+    console.warn("Leaderboard refresh failed", err);
+    $("lb-foot").textContent = "Couldn't refresh the leaderboard. Retrying...";
+  }
+}
+
+async function refreshStats() {
+  if (!db) return;
+  const live = $("live");
+  try {
+    const n = await db.judgeCount();
+    live.classList.remove("offline");
+    $("live-text").textContent = `Live · ${n} ${n === 1 ? "judge" : "judges"} scoring`;
+  } catch (err) {
+    console.warn("Judge count refresh failed", err);
+    live.classList.add("offline");
+    $("live-text").textContent = "Offline · retrying";
+  }
+}
+
+let pollTimer = null;
+function schedulePolling() {
+  clearInterval(pollTimer);
+  if (!db || document.hidden) return;
+  if (state.tab === "board") {
+    refreshBoard(); refreshStats();
+    pollTimer = setInterval(() => { refreshBoard(); refreshStats(); }, BOARD_POLL_MS);
+  } else {
+    refreshStats();
+    pollTimer = setInterval(refreshStats, STATS_POLL_MS);
+  }
+}
+document.addEventListener("visibilitychange", schedulePolling);
+
+function showFatal(msg) {
+  const f = $("fatal");
+  f.textContent = msg;
+  f.hidden = false;
+}
+
+// ---- Start ----
+const storedName = localStorage.getItem(LS_NAME) || "";
+const storedTeam = Number(localStorage.getItem(LS_TEAM));
+nameInput.value = storedName;
+state.name = storedName;
+lastNameKey = normalizeName(storedName);
+if (Number.isInteger(storedTeam) && storedTeam >= 1 && storedTeam <= TEAM_COUNT) setJudgeTeam(storedTeam);
+render();
+renderBoard([]);
+
+try {
+  db = await createDb();
+} catch (err) {
+  console.error("Could not start", err);
+  showFatal("Couldn't connect to the scoring server. Check your connection and reload the page.");
+  $("live").classList.add("offline");
+  $("live-text").textContent = "Offline";
+}
+if (db) {
+  if (lastNameKey) loadMyScores();
+  schedulePolling();
+}
+</script>
+</body>
+</html>
