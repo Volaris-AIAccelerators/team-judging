@@ -6,7 +6,7 @@ A static page where about 30 judges score 6 teams from 0 to 4. Scores are stored
 
 The Supabase project already exists, the schema is already applied, and `config.js` already holds that project's public URL and anon key. To go live you only need to publish the repo:
 
-1. Create the repo `team-judging` in the GitHub org `Volaris-AIAccelerators` (public) and push the `main` branch.
+1. Create the repo `team-judging` in the GitHub org `Volaris-AIAccelerators` (public) and push the `main` branch. The site's code lives on `main`, and that is the branch Pages publishes.
 2. In the repo, go to Settings > Pages. Set Source to "Deploy from a branch", branch `main`, folder `/ (root)`.
 3. Wait for the Pages deploy to finish, then open `https://volaris-aiaccelerators.github.io/team-judging/` and share it with the judges.
 4. Before the event, open the page, score a team, and check that it appears on the Leaderboard tab. Then clear the test data (see "Reset scores").
@@ -53,13 +53,21 @@ delete from scores;
 
 This removes every score and cannot be undone. Export first if you need the data.
 
+To remove one judge (for example a test entry or a misspelt duplicate), delete their rows by the stored key. The key is their name trimmed, with inner spaces collapsed, in lowercase:
+
+```sql
+delete from scores where judge_key = 'their name lowercased';
+```
+
+To spot bogus judges, look through the per-score query under "Results after the event" for unexpected names, then delete them as above.
+
 ## Set up a new Supabase project from scratch
 
 Only needed if you are not using the existing project.
 
 1. Create a project at https://supabase.com/dashboard.
 2. Open SQL Editor, paste the whole of `supabase/schema.sql`, and run it. It is safe to re-run.
-3. Optional: run the statements in `supabase/checks.sql` one at a time and compare each result with its "Expected" comment. Cases marked "ERROR" in the comments show errors in the SQL editor on purpose. The last statement deletes the test rows.
+3. Optional: run the statements in `supabase/checks.sql` one at a time and compare each result with its "Expected" comment. Cases marked "ERROR" in the comments show errors in the SQL editor on purpose. The cleanup statements at the end delete the test rows.
 4. In Project Settings > API, copy the Project URL and the anon (public) key into `config.js` as `SUPABASE_URL` and `SUPABASE_ANON_KEY`. Newer dashboards may label the key "Publishable" or "Legacy anon"; use that public one, never `service_role`.
 5. Commit and push `config.js`.
 
@@ -72,7 +80,9 @@ Never put the `service_role` key or the database password in this repo.
 - call `submit_score` (save a rating) and `my_scores` (reload that judge's own ratings), both security definer functions;
 - read the `leaderboard` and `judge_stats` views.
 
-Ratings outside 0-4, teams outside 1-6 and empty names are rejected by the database. The own-team exclusion lives only in the database (`leaderboard` skips rows where `judge_team = team`), not in the page or `logic.js`.
+Supabase's Security Advisor will flag the `leaderboard` and `judge_stats` views as "security definer views", and the `scores` table as "RLS enabled, no policies". Both are intentional. This is the lockdown by design: the browser reads only the aggregate views and never touches the table.
+
+Ratings outside 0-4, teams outside 1-6, empty names and names longer than 80 characters are rejected by the database. The own-team exclusion lives only in the database (`leaderboard` skips rows where `judge_team = team`), not in the page or `logic.js`.
 
 ## Run locally
 
