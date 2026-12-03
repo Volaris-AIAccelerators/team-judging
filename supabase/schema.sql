@@ -16,15 +16,25 @@ create table if not exists public.scores (
 alter table public.scores enable row level security;
 revoke all on table public.scores from anon, authenticated;
 
--- Normalize a judge name the same way logic.js normalizeName does:
--- trim, collapse inner whitespace, lowercase.
+-- Name handling, matching logic.js normalizeName (trim, collapse inner
+-- whitespace, lowercase). Collapse FIRST, then trim, so leading/trailing
+-- tabs and newlines are removed too (btrim alone only strips spaces).
+create or replace function public.clean_judge_name(p_name text)
+returns text
+language sql
+immutable
+set search_path = public
+as $$
+  select btrim(regexp_replace(coalesce(p_name, ''), '\s+', ' ', 'g'));
+$$;
+
 create or replace function public.normalize_judge_name(p_name text)
 returns text
 language sql
 immutable
 set search_path = public
 as $$
-  select lower(regexp_replace(btrim(coalesce(p_name, '')), '\s+', ' ', 'g'));
+  select lower(public.clean_judge_name(p_name));
 $$;
 
 create or replace function public.submit_score(
@@ -45,7 +55,7 @@ begin
   end if;
 
   insert into public.scores (judge_key, judge_name, judge_team, team, rating, updated_at)
-  values (v_key, regexp_replace(btrim(p_name), '\s+', ' ', 'g'), p_judge_team, p_team, p_rating, now())
+  values (v_key, public.clean_judge_name(p_name), p_judge_team, p_team, p_rating, now())
   on conflict (judge_key, team) do update
     set judge_name = excluded.judge_name,
         judge_team = excluded.judge_team,
@@ -87,6 +97,7 @@ create or replace view public.judge_stats as
     from public.scores;
 
 -- Privileges (repeatable).
+revoke all on function public.clean_judge_name(text) from public, anon, authenticated;
 revoke all on function public.normalize_judge_name(text) from public, anon, authenticated;
 revoke all on function public.submit_score(text, int, int, int) from public, anon, authenticated;
 revoke all on function public.my_scores(text) from public, anon, authenticated;

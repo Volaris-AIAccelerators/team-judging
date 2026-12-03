@@ -26,11 +26,39 @@ select submit_score('   ', 1, 2, 2);
 select * from my_scores('TEST ONE');
 -- Expected: two rows: (team 1, rating 4, judge_team 1) and (team 2, rating 3, judge_team 1).
 
--- 6. Aggregates.
+-- 6. Whitespace-only names (tab, newline) are rejected like blank ones.
+select submit_score(E'\t', 1, 2, 2);
+-- Expected: ERROR (name must not be empty).
+select submit_score(E'\n', 1, 2, 2);
+-- Expected: ERROR (name must not be empty).
+
+-- 7. Leading/trailing tabs and newlines normalize to the same judge key.
+select submit_score(E'\tTest One\n', 1, 2, 3);
+select count(*) from scores where judge_key = 'test one' and team = 2;
+-- Expected: count = 1 (no duplicate row, no key with leading/trailing space).
+select count(*) from scores where judge_key <> btrim(judge_key);
+-- Expected: count = 0.
+
+-- 8. Negative and non-integer ratings are rejected.
+select submit_score('Test One', 1, 2, -1);
+-- Expected: ERROR (scores_rating_check violation).
+select submit_score('Test One', 1, 2, 2.5);
+-- Expected: ERROR (2.5 is numeric, there is no matching submit_score(text,int,int,numeric)).
+
+-- 9. Aggregates.
 select * from leaderboard;
 -- Expected: one row for team 2, avg_rating 3, judge_count 1 (assuming no other data).
 select * from judge_stats;
 -- Expected: judge_count = 1 (assuming no other data).
 
--- 7. Cleanup.
+-- 10. Lockdown: anon cannot touch the raw table but can read the views.
+-- The role switch is reset immediately after, so later statements run normally.
+set role anon;
+select * from scores;
+-- Expected: ERROR permission denied for table scores.
+select * from leaderboard;
+-- Expected: works (one row for team 2).
+reset role;
+
+-- 11. Cleanup.
 delete from scores where judge_key = 'test one';
