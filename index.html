@@ -142,10 +142,6 @@
   .card-body { padding: 24px 22px 22px; }
   .q-title { margin: 0; font-size: 18px; font-weight: 700; }
   .q-text { margin: 6px 0 0; color: #bdbdbd; font-size: 17px; }
-  .note {
-    margin: 0 0 18px; padding: 10px 14px; border-radius: 10px;
-    background: var(--accent-soft); color: #f6c3a6; font-size: 15px;
-  }
   .gate { margin: 18px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); border: 1px dashed var(--border-strong); color: var(--muted); }
   .ratings { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 16px; }
   .rate {
@@ -165,10 +161,89 @@
   .status.saving { color: var(--muted); }
   .status.error { color: var(--red); }
 
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 48px; padding: 0 22px; border-radius: 10px; border: 1px solid transparent;
+    font-size: 17px; font-weight: 700; white-space: nowrap;
+    transition: background .12s, border-color .12s, color .12s;
+  }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn-primary:disabled { background: #2c2c2c; color: var(--muted); border-color: var(--border); }
+  .btn-ghost { background: transparent; border-color: var(--border-strong); color: var(--text); }
+  .btn-ghost:hover:not(:disabled) { background: #262626; }
+  .btn-sm { height: 40px; padding: 0 16px; font-size: 15px; }
+  .btn-danger { background: transparent; border-color: #7a3a3a; color: #f6c1c1; }
+  .btn-danger:hover:not(:disabled) { background: #4a2222; }
+  .btn-danger-solid { background: #c94a4a; color: #fff; }
+  .btn-danger-solid:hover:not(:disabled) { background: #b53e3e; } /* darker on hover: white text stays above 4.5:1 */
+  .btn-danger:disabled, .btn-danger-solid:disabled, .btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+
+  /* Submit my scores */
+  .finish { display: flex; justify-content: center; margin-top: 22px; }
+  .finish-btn {
+    height: 56px; padding: 0 34px; border-radius: 999px; font-size: 18px;
+    box-shadow: 0 8px 24px -10px rgba(226,122,71,.6);
+  }
+  .finish-btn.done { background: var(--accent-soft); color: var(--accent-soft-ink); box-shadow: none; border-color: #5a3826; }
+  .finish-btn.done:hover:not(:disabled) { background: #462c1e; }
+  .thanks { margin: 12px 0 0; text-align: center; color: var(--green); font-weight: 600; font-size: 17px; }
+  .thanks:empty { margin: 0; }
+  .confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+
+  /* Admin: lock panel */
+  .lock { max-width: 480px; margin: 40px auto 0; padding: 30px 28px 26px; }
+  .lock-icon {
+    width: 48px; height: 48px; border-radius: 50%; margin-bottom: 16px;
+    display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-soft-ink);
+  }
+  .lock-icon svg { width: 24px; height: 24px; }
+  .lock h2 { margin: 0; font-size: 23px; }
+  .lock-sub { margin: 6px 0 20px; color: var(--muted); font-size: 16px; }
+  .lock label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 15px; font-weight: 600; }
+  .lock-row { display: flex; gap: 10px; }
+  .lock-row input {
+    flex: 1; min-width: 0; height: 48px; padding: 0 14px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; font-size: 17px;
+  }
+  .lock-row input:focus-visible { border-color: var(--accent); }
+  .lock-row .btn { min-width: 160px; }
+  .lock-msg { margin: 12px 0 0; color: var(--red); font-size: 15px; font-weight: 600; }
+  .lock-msg.info { color: var(--accent-soft-ink); }
+  .lock-msg:empty { margin: 0; }
+
+  /* Admin: danger zone and confirmation window */
+  .danger-zone {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    margin-top: 28px; padding: 18px 22px; border: 1px solid #4a2626; border-radius: var(--radius); background: #1d1515;
+  }
+  .danger-zone h3 { margin: 0; font-size: 17px; }
+  .danger-zone p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+  .admin-msg { margin: 12px 0 0; font-size: 15px; font-weight: 600; color: var(--green); }
+  .admin-msg.error { color: var(--red); }
+  .admin-msg:empty { margin: 0; }
+  .modal {
+    width: min(440px, calc(100% - 32px)); padding: 0;
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--border-strong); border-radius: var(--radius);
+    box-shadow: 0 24px 60px rgba(0,0,0,.55);
+  }
+  .modal::backdrop { background: rgba(0,0,0,.65); }
+  .modal-inner { padding: 24px; }
+  .modal h2 { margin: 0; font-size: 21px; }
+  .modal p { margin: 8px 0 22px; color: #cfcfcf; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+
   /* Leaderboard */
-  .lb-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 26px 0 14px; flex-wrap: wrap; }
+  .lb-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 26px 0 14px; flex-wrap: wrap; }
   .lb-head h2 { margin: 0; font-size: 23px; }
-  .lb-head p { margin: 0; color: var(--muted); font-size: 15px; }
+  .lb-head h2:focus { box-shadow: none; }
+  .lb-head p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+  .lb-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  #export-msg { margin: -4px 0 14px; }
+  #export-msg:empty { margin: 0; }
   .lb-list { list-style: none; margin: 0; padding: 0; }
   .lb-row {
     display: grid; grid-template-columns: 56px 1fr 150px 120px; align-items: center; gap: 16px;
@@ -220,6 +295,14 @@
     .lb-team .badge { width: 32px; height: 32px; font-size: 15px; }
     .lb-avg { font-size: 19px; text-align: right; }
     .bar { width: 80px; margin-left: auto; }
+    .finish-btn { width: 100%; }
+    .lock { margin-top: 24px; padding: 22px 18px; }
+    .lock-row { flex-direction: column; }
+    .lock-row .btn { width: 100%; }
+    .danger-zone { padding: 16px; }
+    .danger-zone .btn { width: 100%; }
+    .modal-actions { flex-direction: column-reverse; }
+    .modal-actions .btn { width: 100%; }
   }
 </style>
 </head>
@@ -227,12 +310,12 @@
 <div class="page">
   <header>
     <h1>Team Judging</h1>
-    <p class="subtitle">Rate each team 0-4 overall. Think about AI Innovation, Impact and Story. Results from all judges combine on the leaderboard.</p>
+    <p class="subtitle">Rate each team 0-4 overall. Think about AI Innovation, Impact and Story.</p>
 
     <div class="toolbar">
       <div class="tabs" role="tablist" aria-label="View">
         <button class="tab" role="tab" id="tab-score" aria-controls="panel-score" aria-selected="true">Score</button>
-        <button class="tab" role="tab" id="tab-board" aria-controls="panel-board" aria-selected="false" tabindex="-1">Leaderboard</button>
+        <button class="tab" role="tab" id="tab-admin" aria-controls="panel-admin" aria-selected="false" tabindex="-1">Admin</button>
       </div>
       <div class="field field-name">
         <label for="judge-name">Your name</label>
@@ -274,7 +357,6 @@
           <span class="pill" id="scored-pill">0 / 6 scored</span>
         </div>
         <div class="card-body">
-          <p class="note" id="own-note" hidden>Your own team: saved but not counted on the leaderboard.</p>
           <h3 class="q-title" id="q-title">Overall rating</h3>
           <p class="q-text">How strong is this team overall? Think about AI Innovation, Impact and Story.</p>
           <p class="gate" id="gate">Enter your name and pick your team above to start scoring.</p>
@@ -287,32 +369,93 @@
         </div>
       </article>
 
+      <div class="finish" id="finish" hidden>
+        <button type="button" class="btn btn-primary finish-btn" id="submit-scores">Submit my scores</button>
+      </div>
+      <p class="thanks" id="submit-msg" aria-live="polite"></p>
+
       <nav class="stepper" data-stepper aria-label="Team navigation (bottom)"></nav>
     </section>
 
-    <section id="panel-board" role="tabpanel" aria-labelledby="tab-board" hidden>
-      <div class="lb-head">
-        <h2>Leaderboard</h2>
-        <p>Average of all judges, 0-4. Judges' scores for their own team are not counted.</p>
+    <section id="panel-admin" role="tabpanel" aria-labelledby="tab-admin" hidden>
+      <div id="admin-locked">
+        <form class="card lock" id="lock-form" novalidate>
+          <div class="lock-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+          </div>
+          <h2 id="lock-title">Admin</h2>
+          <p class="lock-sub">For organizers. Enter the password to open the organizer tools.</p>
+          <label for="lock-pw">Password</label>
+          <div class="lock-row">
+            <input id="lock-pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200">
+            <button type="submit" class="btn btn-primary" id="lock-submit">Unlock</button>
+          </div>
+          <p class="lock-msg" id="lock-msg" aria-live="polite"></p>
+        </form>
       </div>
-      <div class="card">
-        <ol class="lb-list" id="lb-list" aria-label="Team rankings"></ol>
+
+      <div id="admin-unlocked" hidden>
+        <div class="lb-head">
+          <div>
+            <h2 id="lb-title" tabindex="-1">Leaderboard</h2>
+            <p>Average of all judges, 0-4. Judges' scores for their own team are not counted.</p>
+          </div>
+          <div class="lb-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="export-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+              <span id="export-label">Export results</span>
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="lb-lock">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+              Lock
+            </button>
+          </div>
+        </div>
+        <p class="admin-msg" id="export-msg" aria-live="polite"></p>
+        <div class="card">
+          <ol class="lb-list" id="lb-list" aria-label="Team rankings"></ol>
+        </div>
+        <p class="lb-foot" id="lb-foot" aria-live="polite">Loading...</p>
+
+        <div class="danger-zone">
+          <div>
+            <h3>Clear all scores</h3>
+            <p>Deletes every judge's scores, for example after a test run.</p>
+          </div>
+          <button type="button" class="btn btn-danger" id="clear-btn">Clear all scores</button>
+        </div>
+        <p class="admin-msg" id="admin-msg" aria-live="polite"></p>
       </div>
-      <p class="lb-foot" id="lb-foot" aria-live="polite">Loading...</p>
     </section>
   </main>
 </div>
 
+<dialog class="modal" id="clear-dialog" aria-labelledby="clear-title" aria-describedby="clear-desc">
+  <div class="modal-inner">
+    <h2 id="clear-title">Clear all scores?</h2>
+    <p id="clear-desc">This permanently deletes every judge's scores and cannot be undone.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" id="clear-cancel">Cancel</button>
+      <button type="button" class="btn btn-danger-solid" id="clear-confirm">Yes, delete everything</button>
+    </div>
+  </div>
+</dialog>
+
 <script src="vendor/supabase.js"></script>
 <script type="module">
-import { normalizeName, canScore, rankTeams, scoredCount } from "./logic.js";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
+// ?v= defeats stale GitHub Pages caches: bump it whenever logic.js or config.js
+// changes in a way this page depends on (new or changed exports).
+import { normalizeName, canScore, rankTeams, scoredCount, canSubmit, buildResultsCsv } from "./logic.js?v=2";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=2";
 
 const TEAM_COUNT = 6;
 // Display names for the teams. Edit here if teams get real names.
 const TEAM_NAMES = { 1: "Team 1", 2: "Team 2", 3: "Team 3", 4: "Team 4", 5: "Team 5", 6: "Team 6" };
 const LS_NAME = "judging.name";
 const LS_TEAM = "judging.team";
+// Admin password, kept on organizer devices only (see README "Admin tab").
+const LS_BOARD_PW = "judging.adminPassword";
+const ATTEMPT_COOLDOWN_MS = 3000; // one password attempt every 3 s (the database enforces it too)
 const BOARD_POLL_MS = 5000;
 // localStorage can be blocked (private mode, policies); never let that stop the page.
 const store = {
@@ -343,6 +486,12 @@ function fetchWithTimeout(url, opts = {}, ms = REQUEST_TIMEOUT_MS, impl = (...a)
     });
 }
 
+const ADMIN_STATUSES = ["ok", "wrong_password", "too_many_attempts"];
+function adminResult(data) {
+  if (!data || !ADMIN_STATUSES.includes(data.status)) throw new Error("Unexpected response from the server");
+  return data;
+}
+
 // ---- Data layer: the only place that talks to Supabase. ----
 async function createDb() {
   // supabase-js is vendored (vendor/supabase.js, see vendor/README.md) and loaded as a classic script.
@@ -359,8 +508,20 @@ async function createDb() {
     async myScores(name) {
       return check(await client.rpc("my_scores", { p_name: name })) || [];
     },
-    async leaderboard() {
-      return check(await client.from("leaderboard").select("team, avg_rating, judge_count")) || [];
+    // Admin RPCs answer {status: "ok" | "wrong_password" | "too_many_attempts", ...};
+    // network and HTTP errors still throw.
+    async leaderboard(password) {
+      const res = adminResult(check(await client.rpc("get_leaderboard", { p_password: password })));
+      if (res.status === "ok" && !Array.isArray(res.rows)) throw new Error("Unexpected response from the server");
+      return res;
+    },
+    async clearAllScores(password) {
+      return adminResult(check(await client.rpc("clear_all_scores", { p_password: password })));
+    },
+    async exportScores(password) {
+      const res = adminResult(check(await client.rpc("export_scores", { p_password: password })));
+      if (res.status === "ok" && !Array.isArray(res.rows)) throw new Error("Unexpected response from the server");
+      return res;
     },
     async judgeCount() {
       const rows = check(await client.from("judge_stats").select("judge_count")) || [];
@@ -382,19 +543,21 @@ const state = {
   teamPicked: false, // judge explicitly picked a team since the last name change
   teamCarry: false,  // keep the current team if the new name has no team on the server
   teamSync: null, // null | "saving" | "saved" | "error": re-saving rows after a team change
+  submitted: false, // judge pressed "Submit my scores" and nothing changed since
 };
 let db = null;
 const saveChains = {};   // team -> promise, so saves for one team run in order
 const savedTimers = {};
 let loadToken = 0;
 let loadInFlight = false;
+let saveCounter = 0;      // bumps on every save, so a re-sync that overlapped one is dropped
 
 // ---- Elements ----
 const $ = (id) => document.getElementById(id);
 const nameInput = $("judge-name");
 const teamSelect = $("judge-team");
-const tabs = { score: $("tab-score"), board: $("tab-board") };
-const panels = { score: $("panel-score"), board: $("panel-board") };
+const tabs = { score: $("tab-score"), admin: $("tab-admin") };
+const panels = { score: $("panel-score"), admin: $("panel-admin") };
 const ratingsEl = $("ratings");
 const statusEl = $("status");
 const steppers = [...document.querySelectorAll("[data-stepper]")];
@@ -469,7 +632,6 @@ function render() {
   $("card-badge").textContent = String(t);
   $("card-title").textContent = TEAM_NAMES[t];
   $("scored-pill").textContent = `${scoredCount(state.saved)} / ${TEAM_COUNT} scored`;
-  $("own-note").hidden = !(ready && state.judgeTeam === t);
   const gate = $("gate");
   gate.hidden = canRate;
   gate.textContent =
@@ -503,6 +665,18 @@ function render() {
     state.teamSync === "saved" ? `✓ Your team is now Team ${state.judgeTeam}.` :
     state.teamSync === "error" ? "Couldn't update your team on the server (connection problem). Your earlier scores still count under your old team." :
     "";
+
+  // "Submit my scores": only when every required rating is confirmed by the
+  // server and nothing is still saving or failed, so the thank-you is true.
+  const busy = Object.values(state.status).some((v) => v === "saving" || v === "error") ||
+    state.teamSync === "saving" || state.teamSync === "error";
+  const finished = canRate && !busy && canSubmit(state.saved, state.judgeTeam);
+  if (!finished) state.submitted = false;
+  $("finish").hidden = !finished;
+  const submitBtn = $("submit-scores");
+  submitBtn.classList.toggle("done", state.submitted);
+  submitBtn.textContent = state.submitted ? "✓ Scores submitted" : "Submit my scores";
+  $("submit-msg").textContent = state.submitted ? "Thanks, your scores are submitted." : "";
 }
 
 function setTab(tab) {
@@ -529,6 +703,8 @@ function rate(team, rating) {
   const key = normalizeName(name);
   state.selected[team] = rating;
   state.status[team] = "saving";
+  state.submitted = false;
+  saveCounter++;
   clearTimeout(savedTimers[team]);
   render();
 
@@ -568,6 +744,7 @@ function syncTeam() {
   const key = normalizeName(name);
   const judgeTeam = state.judgeTeam;
   state.teamSync = "saving";
+  saveCounter++;
   clearTimeout(syncTimer);
   render();
   const run = async () => {
@@ -597,6 +774,7 @@ async function loadMyScores(initial = false) {
   const name = state.name;
   const token = ++loadToken;
   state.saved = {}; state.selected = {}; state.status = {}; state.teamSync = null;
+  state.submitted = false;
   hideFatal();
   if (!db || normalizeName(name) === "") {
     loadInFlight = false;
@@ -655,6 +833,61 @@ async function loadMyScores(initial = false) {
   }
 }
 
+// ---- Silent re-sync ----
+// Another device or "Clear all scores" can change this judge's rows on the
+// server. Re-read them when the page comes back into view, on window focus and
+// every 30 s on the Score tab, without locking the ratings. Teams that are
+// saving or failed keep the judge's unsaved choice.
+const RESYNC_MS = 30000;
+let resyncInFlight = false;
+async function resyncMyScores() {
+  if (!db || document.hidden || resyncInFlight || state.loading || loadInFlight || nameEditing) return;
+  if (!canScore(state.name, state.judgeTeam)) return;
+  if (state.teamSync === "saving" || Object.values(state.status).includes("saving")) return;
+  const name = state.name;
+  const key = normalizeName(name);
+  const token = loadToken;
+  const saves = saveCounter;
+  resyncInFlight = true;
+  let rows;
+  try {
+    rows = await db.myScores(name);
+  } catch (err) {
+    console.warn("Score re-sync failed", err);
+    return;
+  } finally {
+    resyncInFlight = false;
+  }
+  // Drop the answer if the judge, a load or a save happened meanwhile.
+  if (token !== loadToken || saves !== saveCounter || nameEditing || state.loading || normalizeName(state.name) !== key) return;
+  const server = {};
+  for (const row of rows) {
+    const team = Number(row.team);
+    const rating = Number(row.rating);
+    if (team >= 1 && team <= TEAM_COUNT && Number.isInteger(rating)) server[team] = rating;
+  }
+  let changed = false;
+  for (let team = 1; team <= TEAM_COUNT; team++) {
+    const st = state.status[team];
+    if (st === "saving" || st === "error") continue;
+    const v = server[team];
+    if (v === undefined) {
+      if (state.saved[team] !== undefined || state.selected[team] !== undefined) {
+        delete state.saved[team]; delete state.selected[team]; delete state.status[team];
+        changed = true;
+      }
+    } else if (state.saved[team] !== v || state.selected[team] !== v) {
+      state.saved[team] = v; state.selected[team] = v;
+      changed = true;
+    }
+  }
+  if (changed) state.submitted = false;
+  render();
+  // Rows still filed under another team: same fix as after a team change.
+  const jt = Number(rows[0]?.judge_team);
+  if (rows.length && Number.isInteger(jt) && jt !== state.judgeTeam && state.teamSync !== "saving") syncTeam();
+}
+
 function setJudgeTeam(t) {
   state.judgeTeam = t;
   teamSelect.value = t ? String(t) : "";
@@ -706,6 +939,7 @@ teamSelect.addEventListener("change", () => {
   const prev = state.judgeTeam;
   setJudgeTeam(Number.isInteger(v) && v >= 1 && v <= TEAM_COUNT ? v : null);
   state.teamPicked = state.judgeTeam !== null;
+  state.submitted = false;
   render();
   // Existing rows carry the old judge_team until something is re-saved.
   if (state.judgeTeam !== null && state.judgeTeam !== prev) syncTeam();
@@ -716,7 +950,7 @@ $("team-sync-retry").addEventListener("click", () => syncTeam());
 for (const [k, btn] of Object.entries(tabs)) btn.addEventListener("click", () => setTab(k));
 document.querySelector(".tabs").addEventListener("keydown", (e) => {
   if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-  const next = state.tab === "score" ? "board" : "score";
+  const next = state.tab === "score" ? "admin" : "score";
   setTab(next);
   tabs[next].focus();
 });
@@ -752,16 +986,252 @@ function renderBoard(rows) {
   list.replaceChildren(...items);
 }
 
+function showBoard(rows) {
+  renderBoard(rows);
+  $("lb-foot").textContent = `Updated ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}. Refreshes every 5 seconds.`;
+}
+
+// Bumped by every board request and by "Clear all scores", so an answer that
+// is older than the newest request (or than a clear) is never shown.
+let boardSeq = 0;
 async function refreshBoard() {
-  if (!db) return;
+  if (!db || !adminPw || clearing) return;
+  const pw = adminPw;
+  const token = adminToken;
+  const seq = ++boardSeq;
   try {
-    renderBoard(await db.leaderboard());
-    $("lb-foot").textContent = `Updated ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}. Refreshes every 5 seconds.`;
+    const res = await db.leaderboard(pw);
+    if (token !== adminToken || seq !== boardSeq) return; // locked, unlocked again, or superseded meanwhile
+    if (res.status === "wrong_password") { lockAdmin(PW_CHANGED); return; }
+    if (res.status === "too_many_attempts") return; // someone else mistyped; the next poll retries
+    showBoard(res.rows);
   } catch (err) {
+    if (token !== adminToken || seq !== boardSeq) return;
     console.warn("Leaderboard refresh failed", err);
     $("lb-foot").textContent = "Couldn't refresh the leaderboard. Retrying...";
   }
 }
+
+// ---- Admin tab: password lock ----
+// The password is checked by the database on every request. An accepted one
+// is kept in memory and, when allowed, in localStorage. It is never logged
+// and never put in a URL; the input is emptied as soon as it is read.
+const PW_CHANGED = "The password changed. Enter the new one.";
+let adminPw = store.get(LS_BOARD_PW) || null;
+let adminToken = 0;     // bumps on lock/unlock so late answers for an old password are ignored
+let unlocking = false;
+let cooldownUntil = 0;
+let cooldownTimer = null;
+const lockForm = $("lock-form");
+const lockInput = $("lock-pw");
+const lockBtn = $("lock-submit");
+const lockMsg = $("lock-msg");
+
+const retrySeconds = (res) => {
+  const ms = Number(res?.retry_after_ms);
+  return Math.max(1, Math.ceil((Number.isFinite(ms) && ms > 0 ? Math.min(ms, 60000) : ATTEMPT_COOLDOWN_MS) / 1000));
+};
+
+function setLockMsg(text, kind = "error") {
+  lockMsg.textContent = text;
+  lockMsg.classList.toggle("info", kind === "info");
+}
+
+function setAdminMsg(text, kind = "ok", id = "admin-msg") {
+  const m = $(id);
+  m.textContent = text;
+  m.classList.toggle("error", kind === "error");
+}
+
+function renderAdmin() {
+  $("admin-locked").hidden = !!adminPw;
+  $("admin-unlocked").hidden = !adminPw;
+  renderUnlockButton();
+}
+
+function renderUnlockButton() {
+  clearTimeout(cooldownTimer);
+  const left = cooldownUntil - Date.now();
+  if (unlocking) {
+    lockBtn.disabled = true;
+    lockBtn.textContent = "Checking...";
+  } else if (left > 0) {
+    lockBtn.disabled = true;
+    lockBtn.textContent = `Try again in ${Math.ceil(left / 1000)}s`;
+    cooldownTimer = setTimeout(renderUnlockButton, left % 1000 || 1000);
+  } else {
+    lockBtn.disabled = false;
+    lockBtn.textContent = "Unlock";
+    // "Try again in Ns." is out of date once the wait is over.
+    if (lockMsg.textContent.startsWith("Too many attempts")) setLockMsg("");
+  }
+}
+
+function startCooldown(ms) {
+  cooldownUntil = Math.max(cooldownUntil, Date.now() + ms);
+  renderUnlockButton();
+}
+
+function lockAdmin(message = "", focusField = false) {
+  adminPw = null;
+  adminToken++;
+  store.remove(LS_BOARD_PW);
+  if (clearDialog.open) clearDialog.close();
+  $("lb-list").replaceChildren(); // no results left in the page once locked
+  $("lb-foot").textContent = "Loading...";
+  setAdminMsg("");
+  setAdminMsg("", "ok", "export-msg");
+  setLockMsg(message, "info");
+  renderAdmin();
+  schedulePolling();
+  if (focusField) lockInput.focus();
+}
+
+lockForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (unlocking || Date.now() < cooldownUntil) return;
+  const entered = lockInput.value.trim();
+  lockInput.value = "";
+  if (!entered) { setLockMsg("Enter the password."); return; }
+  if (!db) { setLockMsg("Couldn't check the password. Try again."); startCooldown(ATTEMPT_COOLDOWN_MS); return; }
+  unlocking = true;
+  setLockMsg("");
+  renderUnlockButton();
+  const token = ++adminToken;
+  let res = null;
+  try {
+    res = await db.leaderboard(entered);
+  } catch (err) {
+    console.warn("Password check failed", err);
+  }
+  unlocking = false;
+  if (token !== adminToken) { renderUnlockButton(); return; }
+  if (res?.status === "ok") {
+    adminPw = entered;
+    store.set(LS_BOARD_PW, entered);
+    adminToken++;
+    setLockMsg("");
+    setAdminMsg("");
+    showBoard(res.rows);
+    startCooldown(ATTEMPT_COOLDOWN_MS);
+    renderAdmin();
+    schedulePolling();
+    if (state.tab === "admin") $("lb-title").focus();
+    return;
+  }
+  if (res?.status === "too_many_attempts") {
+    const secs = retrySeconds(res);
+    setLockMsg(`Too many attempts. Try again in ${secs}s.`);
+    startCooldown(secs * 1000);
+  } else if (res?.status === "wrong_password") {
+    setLockMsg("Wrong password");
+    startCooldown(ATTEMPT_COOLDOWN_MS);
+  } else {
+    setLockMsg("Couldn't check the password. Try again.");
+    startCooldown(ATTEMPT_COOLDOWN_MS);
+  }
+});
+
+$("lb-lock").addEventListener("click", () => lockAdmin("", true));
+
+// ---- Admin tab: clear all scores ----
+const clearDialog = $("clear-dialog");
+const clearBtn = $("clear-btn");
+let clearing = false;
+
+clearBtn.addEventListener("click", () => {
+  if (clearing || !adminPw) return;
+  setAdminMsg("");
+  clearDialog.showModal();
+  $("clear-cancel").focus();
+});
+$("clear-cancel").addEventListener("click", () => clearDialog.close());
+// A click on the backdrop lands on the <dialog> itself; clicks inside hit .modal-inner.
+clearDialog.addEventListener("click", (e) => { if (e.target === clearDialog) clearDialog.close(); });
+clearDialog.addEventListener("close", () => { if (!clearBtn.closest("[hidden]")) clearBtn.focus(); });
+$("clear-confirm").addEventListener("click", async () => {
+  if (clearing || !adminPw || !db) return;
+  clearing = true;
+  // aria-disabled (not disabled) so keyboard focus can return to the button.
+  clearBtn.setAttribute("aria-disabled", "true");
+  clearBtn.textContent = "Clearing...";
+  clearDialog.close();
+  const token = adminToken;
+  boardSeq++; // drop board answers that started before the clear
+  let cleared = false;
+  try {
+    const res = await db.clearAllScores(adminPw);
+    if (token !== adminToken) return;
+    if (res.status === "ok") {
+      const n = Number(res.deleted) || 0;
+      cleared = true;
+      boardSeq++;
+      showBoard([]); // empty right away; the refresh below confirms it
+      setAdminMsg(`All scores cleared (${n} deleted).`);
+    } else if (res.status === "wrong_password") {
+      lockAdmin(PW_CHANGED);
+    } else {
+      setAdminMsg(`Too many attempts. Try again in ${retrySeconds(res)}s.`, "error");
+    }
+  } catch (err) {
+    console.warn("Clear all scores failed", err);
+    if (token === adminToken) setAdminMsg("Couldn't clear the scores (connection problem). Check the leaderboard, then try again.", "error");
+  } finally {
+    clearing = false;
+    clearBtn.removeAttribute("aria-disabled");
+    clearBtn.textContent = "Clear all scores";
+  }
+  if (cleared) refreshBoard();
+});
+
+// ---- Admin tab: export results ----
+const exportBtn = $("export-btn");
+let exporting = false;
+
+// Local date, so the file name matches the organizer's calendar day.
+function exportFileName(d = new Date()) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `team-judging-results-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.csv`;
+}
+
+function downloadCsv(csv, fileName) {
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const a = el("a", { href: url, download: fileName });
+  a.hidden = true;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+exportBtn.addEventListener("click", async () => {
+  if (exporting || !adminPw || !db) return;
+  exporting = true;
+  exportBtn.setAttribute("aria-disabled", "true");
+  $("export-label").textContent = "Exporting...";
+  setAdminMsg("", "ok", "export-msg");
+  const token = adminToken;
+  try {
+    const res = await db.exportScores(adminPw);
+    if (token !== adminToken) return;
+    if (res.status === "ok") {
+      downloadCsv(buildResultsCsv(res.rows), exportFileName());
+      const n = res.rows.length;
+      setAdminMsg(n ? `Exported ${n} ${n === 1 ? "judge" : "judges"}.` : "No scores to export yet.", "ok", "export-msg");
+    } else if (res.status === "wrong_password") {
+      lockAdmin(PW_CHANGED);
+    } else {
+      setAdminMsg(`Too many attempts. Try again in ${retrySeconds(res)}s.`, "error", "export-msg");
+    }
+  } catch (err) {
+    console.warn("Export failed", err);
+    if (token === adminToken) setAdminMsg("Couldn't export the results (connection problem). Try again.", "error", "export-msg");
+  } finally {
+    exporting = false;
+    exportBtn.removeAttribute("aria-disabled");
+    $("export-label").textContent = "Export results";
+  }
+});
 
 async function refreshStats() {
   if (!db) return;
@@ -778,10 +1248,14 @@ async function refreshStats() {
 }
 
 let pollTimer = null;
+let resyncTimer = null;
 function schedulePolling() {
   clearInterval(pollTimer);
+  clearInterval(resyncTimer);
+  resyncTimer = null;
   if (!db || document.hidden) return;
-  if (state.tab === "board") {
+  if (state.tab === "score") resyncTimer = setInterval(resyncMyScores, RESYNC_MS);
+  if (state.tab === "admin" && adminPw) {
     refreshBoard(); refreshStats();
     pollTimer = setInterval(() => { refreshBoard(); refreshStats(); }, BOARD_POLL_MS);
   } else {
@@ -789,7 +1263,101 @@ function schedulePolling() {
     pollTimer = setInterval(refreshStats, STATS_POLL_MS);
   }
 }
-document.addEventListener("visibilitychange", schedulePolling);
+document.addEventListener("visibilitychange", () => {
+  schedulePolling();
+  if (!document.hidden) resyncMyScores();
+});
+window.addEventListener("focus", () => resyncMyScores());
+
+// ---- Submit my scores ----
+// No server call: every rating already autosaved. This is reassurance only.
+$("submit-scores").addEventListener("click", () => {
+  state.submitted = true;
+  render();
+  launchConfetti();
+});
+
+const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+const CONFETTI_MS = 3000;
+const CONFETTI_COLORS = ["#e27a47", "#f0915f", "#f5b58f", "#ffd166", "#5cc98a", "#6cb8ff", "#ff7aa2", "#ffffff"];
+let confetti = null; // { canvas, raf, onResize } while running
+
+function stopConfetti() {
+  if (!confetti) return;
+  cancelAnimationFrame(confetti.raf);
+  window.removeEventListener("resize", confetti.onResize);
+  confetti.canvas.remove();
+  confetti = null;
+}
+
+function launchConfetti() {
+  stopConfetti(); // pressing again restarts instead of stacking
+  if (reducedMotion?.matches) return;
+  const canvas = el("canvas", { class: "confetti", "aria-hidden": "true" });
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  document.body.append(canvas);
+  let w = 0, h = 0;
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1;
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  fit();
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const count = Math.round(Math.min(220, Math.max(110, w / 6)));
+  const pieces = [];
+  for (let i = 0; i < count; i++) {
+    pieces.push({
+      x: rand(0, w),
+      y: rand(-h * 0.6, -12),            // start above the viewport, staggered
+      vx: rand(-40, 40),
+      vy: rand(h * 0.05, h * 0.25),
+      maxVy: rand(h * 0.42, h * 0.62),   // flutter keeps the fall gentle
+      sway: rand(18, 50), swayRate: rand(1.5, 3.5), phase: rand(0, Math.PI * 2),
+      rot: rand(0, Math.PI * 2), spin: rand(-6, 6),
+      flip: rand(0, Math.PI * 2), flipRate: rand(4, 10),
+      pw: rand(6, 10), ph: rand(10, 16),
+      round: Math.random() < 0.25,
+      color: CONFETTI_COLORS[i % 3 === 0 ? 0 : Math.floor(Math.random() * CONFETTI_COLORS.length)],
+    });
+  }
+  const gravity = h * 0.9;
+  const start = performance.now();
+  let last = start;
+  const run = { canvas, raf: 0, onResize: fit };
+  const frame = (now) => {
+    const elapsed = now - start;
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (elapsed >= CONFETTI_MS) { stopConfetti(); return; }
+    ctx.clearRect(0, 0, w, h);
+    // Fade out over the last half second so stragglers don't pop out.
+    ctx.globalAlpha = Math.min(1, (CONFETTI_MS - elapsed) / 500);
+    for (const p of pieces) {
+      p.vy = Math.min(p.maxVy, p.vy + gravity * dt);
+      p.x += (p.vx + Math.sin(elapsed / 1000 * p.swayRate + p.phase) * p.sway) * dt;
+      p.y += p.vy * dt;
+      p.rot += p.spin * dt;
+      p.flip += p.flipRate * dt;
+      if (p.y > h + 20) continue;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.scale(1, Math.cos(p.flip)); // tumbling paper
+      ctx.fillStyle = p.color;
+      if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.pw / 2, 0, Math.PI * 2); ctx.fill(); }
+      else ctx.fillRect(-p.pw / 2, -p.ph / 2, p.pw, p.ph);
+      ctx.restore();
+    }
+    run.raf = requestAnimationFrame(frame);
+  };
+  window.addEventListener("resize", fit);
+  confetti = run;
+  run.raf = requestAnimationFrame(frame);
+}
 
 function hideFatal() { $("fatal").hidden = true; }
 function showFatal(msg) {
@@ -807,7 +1375,7 @@ lastNameKey = normalizeName(storedName);
 if (Number.isInteger(storedTeam) && storedTeam >= 1 && storedTeam <= TEAM_COUNT) setJudgeTeam(storedTeam);
 state.loading = !!lastNameKey; // ratings stay locked until the restore finishes
 render();
-renderBoard([]);
+renderAdmin();
 
 try {
   db = await createDb();
