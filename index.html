@@ -236,7 +236,7 @@
       </div>
       <div class="field field-name">
         <label for="judge-name">Your name</label>
-        <input id="judge-name" type="text" autocomplete="name" maxlength="80" placeholder="Type your name" spellcheck="false">
+        <input id="judge-name" type="text" autocomplete="name" maxlength="80" placeholder="Your full name" spellcheck="false">
       </div>
       <div class="field">
         <label for="judge-team">Your team</label>
@@ -321,6 +321,27 @@ const store = {
   remove(k) { try { localStorage.removeItem(k); } catch {} },
 };
 const STATS_POLL_MS = 15000;
+const REQUEST_TIMEOUT_MS = 10000;
+
+// fetch that gives up after `ms` so a hung request ends in the normal error
+// and retry paths instead of blocking that team's save queue forever.
+// AbortController + setTimeout instead of AbortSignal.timeout (needs iOS 16+).
+function fetchWithTimeout(url, opts = {}, ms = REQUEST_TIMEOUT_MS, impl = (...a) => fetch(...a)) {
+  const ctrl = new AbortController();
+  const outer = opts.signal;
+  const onOuterAbort = () => ctrl.abort(outer.reason);
+  if (outer) {
+    if (outer.aborted) ctrl.abort(outer.reason);
+    else outer.addEventListener("abort", onOuterAbort, { once: true });
+  }
+  const timer = setTimeout(() => ctrl.abort(new DOMException("Request timed out", "TimeoutError")), ms);
+  return Promise.resolve()
+    .then(() => impl(url, { ...opts, signal: ctrl.signal }))
+    .finally(() => {
+      clearTimeout(timer);
+      if (outer) outer.removeEventListener("abort", onOuterAbort);
+    });
+}
 
 // ---- Data layer: the only place that talks to Supabase. ----
 async function createDb() {
@@ -328,6 +349,7 @@ async function createDb() {
   if (!window.supabase?.createClient) throw new Error("supabase-js failed to load");
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: (url, opts) => fetchWithTimeout(url, opts, REQUEST_TIMEOUT_MS) },
   });
   const check = ({ data, error }) => { if (error) throw error; return data; };
   return {
@@ -515,6 +537,7 @@ function rate(team, rating) {
       await db.submitScore(name, judgeTeam, team, rating);
       if (normalizeName(state.name) !== key) return; // judge changed meanwhile
       state.saved[team] = rating;
+      hideFatal(); // the server is reachable again
       // submit_score moves all of this judge's rows to judgeTeam, so a pending team fix is done.
       if (state.teamSync === "error" && state.judgeTeam === judgeTeam) state.teamSync = null;
       if (state.selected[team] === rating) {
@@ -589,6 +612,15 @@ async function loadMyScores(initial = false) {
     const rows = await db.myScores(name);
     if (token !== loadToken) return;
     loadInFlight = false;
+    if (nameEditing) {
+      // The judge started typing a different name while this was loading:
+      // keep ratings locked and drop these rows; the debounced load for the
+      // new name takes over. Forget the loaded name so typing back to it
+      // reloads instead of unlocking an empty slate.
+      lastNameKey = null;
+      render();
+      return;
+    }
     for (const row of rows) {
       const team = Number(row.team);
       const rating = Number(row.rating);
@@ -615,6 +647,7 @@ async function loadMyScores(initial = false) {
     console.warn("Could not load your scores", err);
     if (token !== loadToken) return;
     loadInFlight = false;
+    if (nameEditing) { lastNameKey = null; render(); return; } // see above; stay locked
     state.loading = false;
     if (!initial && !state.teamPicked && !state.teamCarry) setJudgeTeam(null);
     showFatal("Couldn't load your earlier scores. Check your connection and reload the page.");
@@ -652,7 +685,9 @@ function onNameChange(immediate) {
   if (!nameEditing) {
     nameEditing = true;
     state.teamPicked = false;
-    state.teamCarry = state.judgeTeam !== null && Object.keys(state.saved).length === 0;
+    // Only carry when we know the previous name has no scores (not while its
+    // load is still running).
+    state.teamCarry = state.judgeTeam !== null && !loadInFlight && Object.keys(state.saved).length === 0;
   }
   state.loading = true;
   render();
