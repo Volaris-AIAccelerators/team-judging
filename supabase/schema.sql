@@ -53,6 +53,9 @@ begin
   if v_key = '' then
     raise exception 'name must not be empty';
   end if;
+  if length(v_key) > 80 then
+    raise exception 'name too long';
+  end if;
 
   insert into public.scores (judge_key, judge_name, judge_team, team, rating, updated_at)
   values (v_key, public.clean_judge_name(p_name), p_judge_team, p_team, p_rating, now())

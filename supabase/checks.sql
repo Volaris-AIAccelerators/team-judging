@@ -60,5 +60,13 @@ select * from leaderboard;
 -- Expected: works (one row for team 2).
 reset role;
 
--- 11. Cleanup.
+-- 11. Name length cap (80 characters after normalization).
+select submit_score(repeat('a', 81), 1, 2, 2);
+-- Expected: ERROR (name too long).
+select submit_score(repeat('b', 80), 1, 2, 2);
+select count(*) from scores where judge_key = repeat('b', 80);
+-- Expected: count = 1 (exactly 80 characters is allowed).
+
+-- 12. Cleanup.
 delete from scores where judge_key = 'test one';
+delete from scores where judge_key = repeat('b', 80);
